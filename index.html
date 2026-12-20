@@ -176,7 +176,7 @@ const TRI=[['乾','111','天','金'],['兌','110','澤','金'],['離','101','火
 const triByBits=b=>TRI.find(t=>t[1]===b)||TRI[0];
 let tab='查卦',view=null,stack=[];
 let homeQ='',upTri='',lowTri='',recQ='';
-let castMethod='抽牌',castQ='',draw=null,castNote='',savedCast=false;
+let castMethod='抽牌',castQ='',draw=null,drawShuffling=false,castNote='',savedCast=false;
 let coinLines=[],coinFaces=null,manual=[null,null,null,null,null,null],castResult=null;
 let curseSub='咒力查詢',curseQ='',curseFilter='全部';
 let detMode=null,det=null,detNote='',detShuffling=false;
@@ -214,7 +214,7 @@ function toggleTheme(){
   store.set('yijing-theme',document.body.classList.contains('light')?'light':'dark');
   render(false);
 }
-function go(t){tab=t;view=null;stack=[];render();window.scrollTo(0,0)}
+function go(t){tab=t;view=null;stack=[];render();window.scrollTo(0,0);maybeAutoShuffleDraw()}
 function pushView(v){stack.push({view,tab,y:window.scrollY});view=v;render();window.scrollTo(0,0)}
 function openHex(n){pushView({type:'hex',n})}
 function openCurse(n){pushView({type:'curse',n})}
@@ -223,6 +223,7 @@ function back(){
   const s=stack.pop();
   if(s){view=s.view;tab=s.tab;render();requestAnimationFrame(()=>window.scrollTo(0,s.y))}
   else{view=null;render();window.scrollTo(0,0)}
+  maybeAutoShuffleDraw()
 }
 function sec(t){return `<div class="sec">${t}</div>`}
 function divider(){return '<div class="divider"><i></i></div>'}
@@ -353,7 +354,8 @@ function castSaveHtml(type,ben,bian,moving){
     <textarea rows="4" placeholder="斷卦心得、應期、後續驗證…" oninput="castNote=this.value">${esc(castNote)}</textarea>
     <button class="gold" style="font-size:16px;padding:10px 28px" onclick="saveCastRecord('${type}',DATA[${ben.n-1}],${bian?`DATA[${bian.n-1}]`:'null'},${JSON.stringify(moving||[])})">存入紀錄</button>`;
 }
-function resetCast(){draw=null;coinLines=[];coinFaces=null;castResult=null;castNote='';savedCast=false;shake={ben:null,bian:null,active:false,energy:0};render(false)}
+function againBtn(action){return `<p class="center" style="margin-top:16px"><button class="pill" style="font-size:14px;padding:7px 22px" onclick="${action}">再次起卦</button></p>`}
+function resetCast(){draw=null;coinLines=[];coinFaces=null;castResult=null;castNote='';savedCast=false;shake={ben:null,bian:null,active:false,energy:0};render(false);maybeAutoShuffleDraw()}
 function flipPair(a,b,la,lb,openA,openB,fn){
   const card=(h,lab,open,idx)=>`<div class="flipcard ${open?'open':''}" onclick="${fn}(${idx})">
     <div class="lab">${lab}</div><div class="box"><div class="inner">
@@ -392,7 +394,7 @@ function shakeHtml(){
   let h=`<div class="tube-wrap">${slipHtml(shake.ben,'本卦','看現在')}<div class="tube ${shake.active?'shaking':''}" id="tube" onpointerdown="dragStart(event)" onpointermove="dragMove(event)" onpointerup="dragX=null">${tubeSvg()}</div>${slipHtml(shake.bian,'變卦','看走向')}</div>`;
   if(shake.active)h+=`<div class="energy"><i id="energyBar" style="width:${Math.min(100,shake.energy)}%"></i></div><p class="center dim">搖晃手機，籤出為止</p>`;
   else if(!done)h+=`<p class="shake-text">默念所問之事，搖晃手機搖籤<br>第一支本卦看現在，第二支變卦看走向</p><p class="center"><button class="gold shake-btn" onclick="startShake()">${shake.ben?'繼續搖變卦籤':'開始搖籤'}</button></p>`;
-  else h+=`<p class="center dim">籤成：${shake.ben.full} → ${shake.bian.full}</p><div data-answer></div>`+sec('卦象')+drawReadingCard(shake.ben,'本卦・現在的局')+drawReadingCard(shake.bian,'變卦・事情的走向')+`<p class="center" style="margin-top:16px"><button class="pill" style="font-size:14px;padding:7px 22px" onclick="shake={ben:null,bian:null,active:false,energy:0};savedCast=false;render(false);window.scrollTo({top:0,behavior:'smooth'})">再次起卦</button></p>`+castSaveHtml('籤詩',shake.ben,shake.bian,[])+shareHtml(castShareText('籤詩',shake.ben,shake.bian,[]));
+  else h+=`<p class="center dim">籤成：${shake.ben.full} → ${shake.bian.full}</p><div data-answer></div>`+againBtn("shake={ben:null,bian:null,active:false,energy:0};savedCast=false;render(false);window.scrollTo({top:0,behavior:'smooth'})")+sec('卦象')+drawReadingCard(shake.ben,'本卦・現在的局')+drawReadingCard(shake.bian,'變卦・事情的走向')+castSaveHtml('籤詩',shake.ben,shake.bian,[])+shareHtml(castShareText('籤詩',shake.ben,shake.bian,[]));
   return h;
 }
 async function startShake(){
@@ -428,15 +430,15 @@ function castHtml(){
   let body='';
   if(castMethod==='抽牌'){
     if(!draw){
-      body=`<div class="stack" id="stack"><img src="${BACK}"><img src="${BACK}"><img src="${BACK}"></div>
+      body=`<div class="stack ${drawShuffling?'shuffling':''}" id="stack"><img src="${BACK}"><img src="${BACK}"></div>
       <p class="center dim">默念所問之事，抽兩張：本卦看現在，變卦看走向</p>
-      <p class="center"><button class="gold" onclick="shuffleDraw()">洗牌抽牌</button></p>`;
+      <p class="center dim" id="drawShuffleState">洗牌中…</p>`;
     }else{
       const [a,b]=draw.cards;
       body=flipPair(a,b,'本卦','變卦',draw.open[0],draw.open[1],'flipDraw');
-      if(!(draw.open[0]&&draw.open[1]))body+=`<p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" onclick="flipAllDraw()">全部翻開</button> <button class="pill" onclick="draw=null;render(false)">重新洗牌</button></p>`;
-      else body+='<div data-answer></div>'+sec('卦象')+drawReadingCard(a,'本卦・現在的局')+drawReadingCard(b,'變卦・事情的走向')
-        +castSaveHtml('抽牌',a,b,[])+`<p class="center" style="margin-top:20px"><button class="gold" style="font-size:14px;padding:7px 22px" onclick="draw=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})">再次起卦</button></p>`+shareHtml(castShareText('抽牌',a,b,[]));
+      if(!(draw.open[0]&&draw.open[1]))body+=`<p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" onclick="flipAllDraw()">全部翻開</button> <button class="pill" onclick="restartDraw()">重新洗牌</button></p>`;
+      else body+='<div data-answer></div>'+againBtn('restartDraw()')+sec('卦象')+drawReadingCard(a,'本卦・現在的局')+drawReadingCard(b,'變卦・事情的走向')
+        +castSaveHtml('抽牌',a,b,[])+shareHtml(castShareText('抽牌',a,b,[]));
     }
   }else if(castMethod==='銅錢'){
     const names=['初爻','二爻','三爻','四爻','五爻','上爻'];
@@ -459,14 +461,20 @@ function castHtml(){
   return `<div style="padding-top:24px"><div class="display dim" style="letter-spacing:.1em">所問之事</div>
     <input placeholder="心裡默念問題，寫下來…" value="${esc(castQ)}" oninput="castQ=this.value">
     <div class="tabs c3">${['抽牌','銅錢','籤詩'].map(m=>
-      `<button class="tab ${castMethod===m?'on':''}" onclick="castMethod='${m}';savedCast=false;render(false)">${m}</button>`).join('')}</div>
+      `<button class="tab ${castMethod===m?'on':''}" onclick="switchCastMethod('${m}')">${m}</button>`).join('')}</div>
     ${body}</div>`;
 }
+function switchCastMethod(m){castMethod=m;savedCast=false;render(false);maybeAutoShuffleDraw()}
+function maybeAutoShuffleDraw(){if(tab==='卜卦'&&castMethod==='抽牌'&&!draw&&!view)shuffleDraw()}
+function restartDraw(){draw=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'});shuffleDraw()}
 function shuffleDraw(){
+  if(drawShuffling||draw)return;drawShuffling=true;
   const s=$('#stack');if(s)s.classList.add('shuffling');
+  const st=$('#drawShuffleState');if(st)st.textContent='洗牌中…';
   setTimeout(()=>{
     const p=[...DATA].sort(()=>Math.random()-.5);
-    draw={cards:[p[0],p[1]],open:[false,false]};savedCast=false;castNote='';render(false);
+    draw={cards:[p[0],p[1]],open:[false,false]};savedCast=false;castNote='';drawShuffling=false;
+    if(tab==='卜卦'&&castMethod==='抽牌'&&!view)render(false);
   },2000);
 }
 function flipDraw(i){if(draw&&!draw.open[i]){draw.open[i]=true;render(false);if(draw.open[0]&&draw.open[1])scrollAnswer()}}
@@ -501,7 +509,7 @@ function castResultHtml(type){
     <img src="${h.img}" style="width:min(30vw,128px);height:auto;border-radius:8px;aspect-ratio:413/709;object-fit:cover;margin:12px auto;display:block">
     ${diagram(h,72,mv)}<div class="display" style="font-size:20px;font-weight:700;letter-spacing:.1em;margin-top:8px">${h.full}</div>
     <div class="dim" style="font-size:14px">第${h.n}卦・點看卦爻辭</div></div>`;
-  let html='<div data-answer></div>'+sec('卦象')+`<div style="display:flex;gap:12px;align-items:stretch">${card(ben,'本卦',moving)}
+  let html='<div data-answer></div>'+againBtn("coinLines=[];coinFaces=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})")+sec('卦象')+`<div style="display:flex;gap:12px;align-items:stretch">${card(ben,'本卦',moving)}
     ${bian.n!==ben.n?`<div class="sealc" style="align-self:center;font-size:24px">→</div>${card(bian,'變卦',[])}`:''}</div>
     <p class="classic" style="font-size:18px">${esc(ben.gua)}</p>
     ${bian.n!==ben.n?`<p class="classic" style="font-size:18px;opacity:.75">${esc(bian.gua)}</p>`:''}
@@ -515,7 +523,6 @@ function castResultHtml(type){
   html+=poemHtml(ben)+(bian.n!==ben.n?poemHtml(bian):'');
   html+=`<p><button class="pill" onclick="openHex(${u.n})">${linesHtml(u.bits,30)}　互卦 ${u.full} 第${u.n}卦</button></p>`
     +castSaveHtml(type,ben,bian.n!==ben.n?bian:null,moving)
-    +`<p class="center" style="margin-top:20px"><button class="gold" style="font-size:14px;padding:7px 22px" onclick="coinLines=[];coinFaces=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})">再次起卦</button></p>`
     +shareHtml(castShareText(type,ben,bian.n!==ben.n?bian:null,moving));
   return html;
 }
@@ -956,4 +963,5 @@ function bindPinch(){
   });
 }
 render();
+maybeAutoShuffleDraw();
 </script></body></html>
