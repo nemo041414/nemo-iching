@@ -89,7 +89,18 @@ nav svg{width:13px;height:13px;flex:none}
 .stack img:nth-child(1){transform:rotate(-4deg) translateX(-10px)}
 .stack img:nth-child(2){transform:rotate(0deg)}
 .stack img:nth-child(3){transform:rotate(4deg) translateX(10px)}
-.shuffling{animation:shuf .9s ease infinite}@keyframes shuf{0%,100%{transform:none}25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
+.shuffling{animation:shuf .9s ease infinite}
+.stack.shuffling{animation:none}
+.stack.shuffling img:nth-child(1){animation:crossL .9s ease-in-out infinite alternate}
+.stack.shuffling img:nth-child(2){animation:crossR .9s ease-in-out infinite alternate}
+.stack.shuffling img:nth-child(3){animation:crossL .9s ease-in-out .24s infinite alternate}
+@keyframes crossL{from{transform:translateX(-28px) rotate(-5deg)}to{transform:translateX(28px) rotate(5deg)}}
+@keyframes crossR{from{transform:translateX(28px) rotate(5deg)}to{transform:translateX(-28px) rotate(-5deg)}}
+.share-label{text-align:center;letter-spacing:.25em;color:var(--accent);margin-top:28px}
+.share{display:flex;gap:16px;justify-content:center;margin-top:12px}
+.share a,.share button{width:42px;height:42px;border-radius:50%;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);background:transparent;text-decoration:none;cursor:pointer;padding:0}
+.share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.share .fill{fill:currentColor;stroke:none}@keyframes shuf{0%,100%{transform:none}25%{transform:translateX(-8px) rotate(-2deg)}75%{transform:translateX(8px) rotate(2deg)}}
 .pair{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:20px 0}
 .flipcard{text-align:center;cursor:pointer}
 .flipcard .lab{color:var(--dim);font-family:"Shippori Mincho",serif;font-size:14px;letter-spacing:.24em;margin-bottom:10px}
@@ -168,7 +179,7 @@ let homeQ='',upTri='',lowTri='',recQ='';
 let castMethod='抽牌',castQ='',draw=null,castNote='',savedCast=false;
 let coinLines=[],coinFaces=null,manual=[null,null,null,null,null,null],castResult=null;
 let curseSub='咒力查詢',curseQ='',curseFilter='全部';
-let detMode=null,det=null,detNote='';
+let detMode=null,det=null,detNote='',detShuffling=false;
 let topicSub='八卦含義';
 const notes=()=>store.get('iching-notes',{});
 const records=()=>store.get('iching-records',[]);
@@ -380,7 +391,7 @@ function shakeHtml(){
   let h=`<div class="tube-wrap">${slipHtml(shake.ben,'本卦','看現在')}<div class="tube ${shake.active?'shaking':''}" id="tube" onpointerdown="dragStart(event)" onpointermove="dragMove(event)" onpointerup="dragX=null">${tubeSvg()}</div>${slipHtml(shake.bian,'變卦','看走向')}</div>`;
   if(shake.active)h+=`<div class="energy"><i id="energyBar" style="width:${Math.min(100,shake.energy)}%"></i></div><p class="center dim">搖晃手機，籤出為止</p>`;
   else if(!done)h+=`<p class="shake-text">默念所問之事，搖晃手機搖籤<br>第一支本卦看現在，第二支變卦看走向</p><p class="center"><button class="gold shake-btn" onclick="startShake()">${shake.ben?'繼續搖變卦籤':'開始搖籤'}</button></p>`;
-  else h+=`<p class="center dim">籤成：${shake.ben.full} → ${shake.bian.full}</p><p class="center"><button class="pill" onclick="shake={ben:null,bian:null,active:false,energy:0};savedCast=false;render(false)">再次搖卦</button></p><div data-answer></div>`+sec('卦象')+drawReadingCard(shake.ben,'本卦・現在的局')+drawReadingCard(shake.bian,'變卦・事情的走向')+castSaveHtml('籤詩',shake.ben,shake.bian,[]);
+  else h+=`<p class="center dim">籤成：${shake.ben.full} → ${shake.bian.full}</p><div data-answer></div>`+sec('卦象')+drawReadingCard(shake.ben,'本卦・現在的局')+drawReadingCard(shake.bian,'變卦・事情的走向')+`<p class="center" style="margin-top:16px"><button class="pill" style="font-size:14px;padding:7px 22px" onclick="shake={ben:null,bian:null,active:false,energy:0};savedCast=false;render(false);window.scrollTo({top:0,behavior:'smooth'})">再次起卦</button></p>`+castSaveHtml('籤詩',shake.ben,shake.bian,[])+shareHtml(castShareText('籤詩',shake.ben,shake.bian,[]));
   return h;
 }
 async function startShake(){
@@ -424,7 +435,7 @@ function castHtml(){
       body=flipPair(a,b,'本卦','變卦',draw.open[0],draw.open[1],'flipDraw');
       if(!(draw.open[0]&&draw.open[1]))body+=`<p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" onclick="flipAllDraw()">全部翻開</button> <button class="pill" onclick="draw=null;render(false)">重新洗牌</button></p>`;
       else body+='<div data-answer></div>'+sec('卦象')+drawReadingCard(a,'本卦・現在的局')+drawReadingCard(b,'變卦・事情的走向')
-        +castSaveHtml('抽牌',a,b,[])+`<p class="center" style="margin-top:20px"><button class="gold" style="font-size:16px;padding:12px 36px" onclick="draw=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})">再次搖卦</button></p>`;
+        +castSaveHtml('抽牌',a,b,[])+`<p class="center" style="margin-top:20px"><button class="gold" style="font-size:14px;padding:7px 22px" onclick="draw=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})">再次起卦</button></p>`+shareHtml(castShareText('抽牌',a,b,[]));
     }
   }else if(castMethod==='銅錢'){
     const names=['初爻','二爻','三爻','四爻','五爻','上爻'];
@@ -503,7 +514,8 @@ function castResultHtml(type){
   html+=poemHtml(ben)+(bian.n!==ben.n?poemHtml(bian):'');
   html+=`<p><button class="pill" onclick="openHex(${u.n})">${linesHtml(u.bits,30)}　互卦 ${u.full} 第${u.n}卦</button></p>`
     +castSaveHtml(type,ben,bian.n!==ben.n?bian:null,moving)
-    +`<p class="center" style="margin-top:20px"><button class="gold" style="font-size:16px;padding:12px 36px" onclick="coinLines=[];coinFaces=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})">再次搖卦</button></p>`;
+    +`<p class="center" style="margin-top:20px"><button class="gold" style="font-size:14px;padding:7px 22px" onclick="coinLines=[];coinFaces=null;savedCast=false;castNote='';render(false);window.scrollTo({top:0,behavior:'smooth'})">再次起卦</button></p>`
+    +shareHtml(castShareText(type,ben,bian.n!==ben.n?bian:null,moving));
   return html;
 }
 function curseBadge(h){
@@ -532,7 +544,7 @@ function curseHtml(){
   return `<div style="padding-top:24px"><h2 class="center" style="font-size:26px;letter-spacing:.2em;margin:0">咒與卦</h2>
     ${divider()}
     <div class="tabs c2">${['咒力查詢','檢測抽卡'].map(s=>
-      `<button class="tab ${curseSub===s?'on':''}" onclick="curseSub='${s}';render(false)">${s}</button>`).join('')}</div>
+      `<button class="tab ${curseSub===s?'on':''}" onclick="curseSub='${s}';render(false);if('${s}'==='檢測抽卡'&&detMode&&!det)shuffleDetect()">${s}</button>`).join('')}</div>
     ${body}</div>`;
 }
 function curseDetailHtml(h){
@@ -566,9 +578,9 @@ function detectHtml(){
   if(!detMode){
     return `<p class="center dim">抽易經卡，肉身與靈魂各一張，尋找潛藏的阻礙與咒。</p>
     <div class="mode-grid">
-      <button class="mode" onclick="detMode='自我阻礙';det=null;render(false)"><h3>自我阻礙</h3>
+      <button class="mode" onclick="startDetect('自我阻礙')"><h3>自我阻礙</h3>
       <p class="dim read">尋找潛藏於肉身跟靈魂的阻礙信念與自我禁錮。</p><span class="accent" style="letter-spacing:.1em">開始檢測 →</span></button>
-      <button class="mode" onclick="detMode='他人詛咒';det=null;render(false)"><h3>他人詛咒</h3>
+      <button class="mode" onclick="startDetect('他人詛咒')"><h3>他人詛咒</h3>
       <p class="dim read">尋找是否有他人詛咒潛藏於肉身跟靈魂。</p><span class="accent" style="letter-spacing:.1em">開始檢測 →</span></button>
     </div>`;
   }
@@ -578,7 +590,7 @@ function detectHtml(){
   if(!det){
     body+=`<div class="stack" id="dstack"><img src="${BACK}"><img src="${BACK}"><img src="${BACK}"></div>
     <p class="center dim">默念你的名字與生日，抽兩張：肉身一張、靈魂一張</p>
-    <p class="center"><button class="gold" onclick="shuffleDetect()">洗牌抽牌</button></p>`;
+    <p class="center"><button class="gold" id="detShuffleBtn" onclick="shuffleDetect()">洗牌抽牌</button></p>`;
     return body;
   }
   const d=det;
@@ -589,29 +601,33 @@ function detectHtml(){
     ${open?`<div class="${h.hasCurse?'accent':'purple'} display" style="font-weight:700">${h.hasCurse?esc(h.curse.title):'X'}</div>`:''}</div>`;
   body+=`<div class="pair">${card(d.body,'肉身',d.open[0],0)}${card(d.soul,'靈魂',d.open[1],1)}</div>`;
   if(!(d.open[0]&&d.open[1])){
-    body+=`<p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" onclick="flipAllDetect()">全部翻開</button> <button class="pill" onclick="det=null;render(false)">重新洗牌</button></p>`;
+    body+=`<p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" onclick="flipAllDetect()">全部翻開</button> <button class="pill" onclick="restartDetect()">重新洗牌</button></p>`;
     return body;
   }
   body+='<div data-answer></div>'+sec('檢測報告')+`<div class="card" style="padding:20px">${reportHtml(d)}</div>
     <p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" ${d.complete?'':'disabled'} onclick="copyReport()">複製檢測報告</button>
-    <button class="pill" onclick="det=null;render(false)">再抽一次</button></p>
+    <button class="pill" onclick="restartDetect()">再抽一次</button></p>
     ${d.complete?'':'<p class="center dim">完成塔羅抽卡後可複製完整報告</p>'}
-    <p class="center accent" id="copyState"></p>`;
+    <p class="center accent" id="copyState"></p>`+shareHtml(reportText(d));
   return body;
 }
+function startDetect(mode){detMode=mode;det=null;render(false);shuffleDetect()}
+function restartDetect(){det=null;render(false);shuffleDetect()}
 function shuffleDetect(){
-  const s=$('#dstack');if(s)s.classList.add('shuffling');
+  if(detShuffling||det)return;detShuffling=true;
+  const s=$('#dstack');if(s)s.classList.add('shuffling');const b=$('#detShuffleBtn');if(b){b.textContent='洗牌中…';b.disabled=true}
   setTimeout(()=>{
     const p=[...DATA].sort(()=>Math.random()-.5);
     det={mode:detMode,body:p[0],soul:p[1],open:[false,false],complete:false,
       conv:null,groups:null,aspects:null};
     const anyCurse=p[0].hasCurse||p[1].hasCurse;
     if(!anyCurse)det.complete=true;
+    detShuffling=false;
     render(false);
   },2000);
 }
-function flipDetect(i){if(det&&!det.open[i]){det.open[i]=true;render(false)}
-function flipAllDetect(){if(det){det.open=[true,true];render(false);scrollAnswer()}}}
+function flipDetect(i){if(det&&!det.open[i]){det.open[i]=true;render(false);if(det.open[0]&&det.open[1])scrollAnswer()}}
+function flipAllDetect(){if(det){det.open=[true,true];render(false);scrollAnswer()}}
 function curseBlockText(h){
   if(!h.hasCurse)return 'X';
   const lines=h.curse.body.split('\n').filter(Boolean);
@@ -872,6 +888,31 @@ function confirmDelRecord(id){
 function delRecord(id){
   const list=records().filter((r,i)=>(r.id??i)!==id);
   store.set('iching-records',list);back();
+}
+
+function castShareText(type,ben,bian,moving){
+  const line=(h,lab)=>{const p=POEM[h.n-1]||{};return `${lab}：${h.full}（第${h.n}卦・${h.role}）\n${h.key}\n${h.gua}${p.poem?'\n'+p.poem:''}${p.tip?'\n⛤ 籤詩提點：'+p.tip:''}`};
+  return `Nemo 易經筆記・${type}${castQ?'\n所問之事：'+castQ:''}\n\n${line(ben,'本卦')}${bian&&bian.n!==ben.n?'\n\n'+line(bian,'變卦'):''}${moving&&moving.length?'\n\n動爻：'+moving.map(i=>ben.yao[i][0]).join('、'):''}\n\n@soul___reader`;
+}
+function shareHtml(text){
+  window._shareText=text;
+  return `<div class="share-label">分享解讀</div><div class="share">
+  <button onclick="shareVia('line')" aria-label="LINE 分享" title="LINE"><svg viewBox="0 0 24 24" style="width:27px;height:27px;stroke-width:2"><path d="M12 2.8C6.4 2.8 2 6.2 2 10.4c0 3.8 3.3 6.9 7.8 7.5.3 0 .7.2.8.5l.4 1.9c.1.4.4.5.7.3l3-2.7c2.6-1.1 4.3-3.1 4.3-5.5 0-4.2-4.4-7.6-8-7.6Z" transform="translate(1.2 0) scale(.9 1)"/><text x="12" y="12.8" text-anchor="middle" font-size="6.2" font-weight="800" fill="currentColor" stroke="none" font-family="Arial,sans-serif" letter-spacing="0">LINE</text></svg></button>
+  <button onclick="shareVia('threads')" aria-label="Threads 分享" title="Threads"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M15.2 12c.1 1.8.8 2.7 2 2.7 1.5 0 2.6-1.4 2.6-3.6 0-4.1-3.4-7.1-7.8-7.1S4.2 7 4.2 11.6 7.4 20 12 20c2.2 0 4-.8 5.2-2.1"/></svg></button>
+  <button onclick="shareVia('ig')" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle class="fill" cx="17.2" cy="6.8" r="1.1"/></svg></button>
+  <button onclick="shareVia('copy')" aria-label="複製分享文字" title="複製"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></svg></button>
+  <button onclick="shareVia('native')" aria-label="系統分享" title="分享"><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>
+  </div><p class="center accent" id="shareState"></p>`;
+}
+function shareVia(kind){
+  const t=window._shareText||'',e=encodeURIComponent(t);
+  const done=()=>{const el=document.querySelector('#shareState');if(el)el.textContent='已複製分享文字'};
+  if(kind==='line')window.open('https://line.me/R/msg/text/?'+e,'_blank');
+  else if(kind==='threads')window.open('https://www.threads.net/intent/post?text='+e,'_blank');
+  else if(kind==='ig')window.open('https://www.instagram.com/soul___reader/','_blank');
+  else if(kind==='native'&&navigator.share)navigator.share({title:'Nemo 易經筆記',text:t}).catch(()=>{});
+  else if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(done);
+  else done();
 }
 function render(fade=true){
   nav();
