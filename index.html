@@ -137,12 +137,15 @@ details.card summary{font-family:"Shippori Mincho",serif;font-size:18px;font-wei
 .center{text-align:center}.mt{margin-top:24px}
 .search-result{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--border);cursor:pointer}
 
-.tube-wrap{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:24px 0}
-.slip{width:84px;height:104px;border:1px solid var(--accent);outline:1px solid var(--border);outline-offset:-6px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--surface);color:var(--text)}
-.slip.empty{border-style:dashed;color:var(--dim);background:transparent}
+.tube-wrap{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:24px 0 8px}
+.slip{width:min(20vw,92px);aspect-ratio:110/150;border:1px solid var(--accent);outline:1px solid var(--border);outline-offset:-6px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--surface);color:var(--text);font-size:16px;letter-spacing:.25em;text-indent:.25em}
+.slip.empty{border-style:dashed;border-color:var(--dim);outline:none;color:var(--dim);background:transparent;opacity:.75}
 .slip .nm{font-family:"Shippori Mincho",serif;font-weight:700}
-.slip-lab{text-align:center;color:var(--dim);font-size:13px;margin-top:8px;line-height:1.5}
-.tube{width:150px;text-align:center;touch-action:none;user-select:none}
+.slip-lab{text-align:center;color:var(--dim);font-size:14px;margin-top:12px;line-height:1.65;letter-spacing:.18em}
+.tube{width:min(28vw,150px);flex:none;text-align:center;touch-action:none;user-select:none}
+.tube svg{width:100%;height:auto;display:block}
+.shake-text{text-align:center;color:var(--dim);font-size:17px;line-height:1.9;letter-spacing:.12em;margin:26px 0 22px}
+.gold.shake-btn{padding:17px 58px;font-size:22px;letter-spacing:.28em;text-indent:.28em}
 .tube.shaking{animation:shuf .5s ease infinite}
 .energy{height:6px;border:1px solid var(--border);border-radius:99px;overflow:hidden;margin:14px auto;max-width:320px;background:var(--surface2)}
 .energy i{display:block;height:100%;background:var(--accent);width:0%}
@@ -344,16 +347,23 @@ function flipPair(a,b,la,lb,openA,openB,fn){
 let shake={ben:null,bian:null,active:false,energy:0};
 let shakeHandler=null,lastAcc=null,dragX=null;
 function tubeSvg(){
-  const sticks=Array.from({length:13},(_,i)=>{const x=38+i*6.2,h=58+((i*37)%26);return `<line x1="${x}" y1="${118-h}" x2="${x+(i-6)*1.2}" y2="118" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><line x1="${x-2}" y1="${126-h}" x2="${x+2}" y2="${126-h}" stroke="var(--accent)" stroke-width="1.5"/>`}).join('');
-  return `<svg viewBox="0 0 150 220" width="150" fill="none" stroke="var(--accent)" stroke-width="1.6">
+  const hs=[72,88,98,108,100,114,120,110,124,116,106,118,102,112,96,86,76];
+  const sticks=hs.map((h,i)=>{const x=40+i*5.9,top=140-h,tilt=(i-8)*0.5;
+    return `<g transform="rotate(${tilt} ${x+2.5} 140)"><path d="M${x} 148 L${x} ${top+8} L${x+2.5} ${top} L${x+5} ${top+8} L${x+5} 148" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.4"/></g>`}).join('');
+  return `<svg viewBox="0 0 180 320" fill="none" stroke="var(--accent)" stroke-width="1.8" aria-label="易占籤筒">
+  <circle cx="90" cy="142" r="80" stroke="var(--border)" stroke-width="1" opacity=".6"/>
+  <circle cx="90" cy="142" r="70" stroke="var(--border)" stroke-width=".9" opacity=".4"/>
+  <ellipse cx="90" cy="126" rx="63" ry="12" fill="var(--bg)"/>
   ${sticks}
-  <ellipse cx="75" cy="118" rx="52" ry="12" fill="var(--surface)"/>
-  <path d="M23 118 L34 208 Q75 218 116 208 L127 118" fill="var(--surface)"/>
-  <ellipse cx="75" cy="118" rx="52" ry="12"/>
-  <path d="M28 140 Q75 150 122 140 M31 196 Q75 206 119 196" stroke="var(--border)"/>
-  <rect x="58" y="150" width="34" height="46" rx="3" stroke="var(--accent)"/>
-  <text x="75" y="170" text-anchor="middle" font-size="16" fill="var(--accent)" stroke="none" font-family="Shippori Mincho,serif">易</text>
-  <text x="75" y="190" text-anchor="middle" font-size="16" fill="var(--accent)" stroke="none" font-family="Shippori Mincho,serif">占</text></svg>`;
+  <path d="M27 126 A63 12 0 0 0 153 126 L143 292 L37 292 Z" fill="var(--surface)"/>
+  <path d="M37 126 A53 8 0 0 0 143 126" stroke="var(--border)" stroke-width="1"/>
+  <path d="M42 142 L49 282 M138 142 L131 282" stroke="var(--border)" stroke-width="1"/>
+  <path d="M90 152 l5 6 -5 6 -5 -6z" fill="var(--accent)" stroke="none"/>
+  <rect x="71" y="168" width="38" height="96" rx="7" fill="var(--bg)"/>
+  <rect x="76" y="173" width="28" height="86" rx="5" stroke-width="1"/>
+  <text x="90" y="208" text-anchor="middle" font-size="24" fill="var(--accent)" stroke="none" font-family="Shippori Mincho,serif" font-weight="700">易</text>
+  <text x="90" y="244" text-anchor="middle" font-size="24" fill="var(--accent)" stroke="none" font-family="Shippori Mincho,serif" font-weight="700">占</text>
+  <path d="M18 304 H162 M34 312 H146" stroke-width="1.4"/></svg>`;
 }
 function slipHtml(h,lab,sub){
   return `<div><div class="slip ${h?'':'empty'}">${h?linesHtml(h.bits,44)+`<div class="nm">${h.full}</div>`:`<div class="display">${lab}</div>`}</div><div class="slip-lab">${lab}<br>${sub}</div></div>`;
@@ -362,7 +372,7 @@ function shakeHtml(){
   const done=shake.ben&&shake.bian;
   let h=`<div class="tube-wrap">${slipHtml(shake.ben,'本卦','看現在')}<div class="tube ${shake.active?'shaking':''}" id="tube" onpointerdown="dragStart(event)" onpointermove="dragMove(event)" onpointerup="dragX=null">${tubeSvg()}</div>${slipHtml(shake.bian,'變卦','看走向')}</div>`;
   if(shake.active)h+=`<div class="energy"><i id="energyBar" style="width:${Math.min(100,shake.energy)}%"></i></div><p class="center dim">搖晃手機，籤出為止</p>`;
-  else if(!done)h+=`<p class="center dim">默念所問之事，搖籤兩支：本卦看現在，變卦看走向</p><p class="center"><button class="gold" onclick="startShake()">${shake.ben?'繼續搖變卦籤':'開始搖籤'}</button></p>`;
+  else if(!done)h+=`<p class="shake-text">默念所問之事，搖晃手機搖籤<br>第一支本卦看現在，第二支變卦看走向</p><p class="center"><button class="gold shake-btn" onclick="startShake()">${shake.ben?'繼續搖變卦籤':'開始搖籤'}</button></p>`;
   else h+=`<p class="center dim">籤成：${shake.ben.full} → ${shake.bian.full}</p><p class="center"><button class="pill" onclick="shake={ben:null,bian:null,active:false,energy:0};savedCast=false;render(false)">重新搖籤</button></p><div data-answer></div>`+sec('卦象')+drawReadingCard(shake.ben,'本卦・現在的局')+drawReadingCard(shake.bian,'變卦・事情的走向')+castSaveHtml('籤詩',shake.ben,shake.bian,[]);
   return h;
 }
