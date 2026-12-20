@@ -107,8 +107,8 @@ nav svg{width:13px;height:13px;flex:none}
 .manual-row .opts{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .opt{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 0;color:var(--dim);font-family:"Shippori Mincho",serif;font-size:15px;cursor:pointer}
 .opt.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
-.result-card{display:flex;gap:16px;cursor:pointer}
-.result-card img{width:72px;border-radius:8px;aspect-ratio:413/709;object-fit:cover;flex:none}
+.result-card{display:flex;gap:16px;cursor:pointer;align-items:flex-start}
+.result-card img{width:88px;height:auto;border-radius:8px;aspect-ratio:413/709;object-fit:cover;flex:none;align-self:flex-start}
 .result-card .tag{color:var(--dim);font-size:12px;letter-spacing:.24em;font-family:"Shippori Mincho",serif}
 .result-card h3{margin:4px 0;font-size:24px;letter-spacing:.1em;color:var(--accent)}
 .list-row{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px;margin:8px 0;cursor:pointer}
@@ -478,7 +478,7 @@ function castResultHtml(type){
   const r=linesToResult(ls),{ben,bian,moving}=r;
   const card=(h,lab,mv)=>`<div class="card center" style="flex:1;cursor:pointer;margin:0" onclick="openHex(${h.n})">
     <div class="dim display" style="font-size:12px;letter-spacing:.24em">${lab}</div>
-    <img src="${h.img}" style="width:68px;border-radius:8px;aspect-ratio:413/709;object-fit:cover;margin:10px auto;display:block">
+    <img src="${h.img}" style="width:min(30vw,128px);height:auto;border-radius:8px;aspect-ratio:413/709;object-fit:cover;margin:12px auto;display:block">
     ${diagram(h,72,mv)}<div class="display" style="font-size:20px;font-weight:700;letter-spacing:.1em;margin-top:8px">${h.full}</div>
     <div class="dim" style="font-size:14px">第${h.n}卦・點看卦爻辭</div></div>`;
   let html=sec('卦象')+`<div style="display:flex;gap:12px;align-items:stretch">${card(ben,'本卦',moving)}
