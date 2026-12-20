@@ -181,6 +181,7 @@ let coinLines=[],coinFaces=null,manual=[null,null,null,null,null,null],castResul
 let curseSub='咒力查詢',curseQ='',curseFilter='全部';
 let detMode=null,det=null,detNote='',detShuffling=false;
 let topicSub='八卦含義';
+(function(){const h=location.hash.replace('#','');const map={draw:['卜卦','抽牌'],coin:['卜卦','銅錢'],shake:['卜卦','籤詩'],curse:['咒與卦',null],detect:['咒與卦',null],liuyao:['專題',null]};if(map[h]){tab=map[h][0];if(map[h][1])castMethod=map[h][1];if(h==='curse'||h==='detect')curseSub='檢測抽卡';if(h==='liuyao')topicSub='六爻納甲';}})();
 const notes=()=>store.get('iching-notes',{});
 const records=()=>store.get('iching-records',[]);
 function linesHtml(bits,w,group,moving){
