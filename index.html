@@ -672,10 +672,7 @@ function reportText(d){
       +(kept.length?kept.map(a=>ASPECT_LINE[a.n]).join('\n'):'八個影響面向經塔羅正逆位檢測，皆未留下。')
       +`\n\n「外來詛咒」－來自他人對你下的阻礙意念，可透過他人詛咒反射儀式清理與轉換來自對你造成的詛咒與負能量，可轉換為財運、桃花人緣與個人運勢能量。\n\n他人詛咒反射儀式：共 ${d.groups?d.groups.count:'—'} 組。`;
   }
-  const symptoms=d.mode==='自我阻礙'
-    ?'你會有以下狀況嗎？\n1.找不到人生方向\n2.有些事情懂了，沒多久又突然不能理解\n3.是否朋友有說過有這不是討論過了，但你完全沒印象\n4.親/友/愛情上有親密關係的問題'
-    :'你會感受到以下狀況嗎？\n⛤ 許願後顯化機會低，會有個聲音跟自己說不可能實現？\n⛤ 找不到人生方向，對於未來感到模糊？\n⛤ 親密關係（親/友/愛情）出現溝通與相處上的障礙？';
-  return `${head}\n\n\n⛤「肉身」－\n${curseBlockText(d.body)}\n\n⛤「靈魂」－\n${curseBlockText(d.soul)}\n\n⛤ 建議：\n${advice}\n\n⛤ 下次檢測時間：\n60天後\n\n${symptoms}`;
+  return `${head}\n\n\n⛤「肉身」－\n${curseBlockText(d.body)}\n\n⛤「靈魂」－\n${curseBlockText(d.soul)}\n\n⛤ 建議：\n${advice}\n\n⛤ 下次檢測時間：\n60天後`;
 }
 function tarotCell(c,lab,cls){
   return `<div class="tarotcell"><img class="${c.up?'':'rev'}" src="${c.img}">
@@ -731,11 +728,7 @@ function reportHtml(d){
     }
   }
   html+=`<div class="display" style="font-size:18px;font-weight:700;letter-spacing:.1em;margin-top:32px">⛤ 下次檢測時間：</div>
-    <p class="read">60天後</p>
-    <div class="dim read" style="margin-top:32px">${d.mode==='自我阻礙'
-      ?'你會有以下狀況嗎？\n1.找不到人生方向\n2.有些事情懂了，沒多久又突然不能理解\n3.是否朋友有說過有這不是討論過了，但你完全沒印象\n4.親/友/愛情上有親密關係的問題'
-      :'你會感受到以下狀況嗎？\n⛤ 許願後顯化機會低，會有個聲音跟自己說不可能實現？\n⛤ 找不到人生方向，對於未來感到模糊？\n⛤ 親密關係（親/友/愛情）出現溝通與相處上的障礙？'}</div>`;
-  if(d.mode==='他人詛咒')html+='<p class="dim read" style="margin-top:32px">咒的感覺像是手機的ＢＵＧ，平常運轉都沒問題，但是在碰到這個ＢＵＧ就會當機重開，所以才會容易卡在上述的問題。</p>';
+    <p class="read">60天後</p>`;
   return html;
 }
 function groupsHtml(title,ritual){
