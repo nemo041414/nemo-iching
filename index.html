@@ -724,9 +724,12 @@ function curseDetailHtml(h){
 }
 function drawTarotGroups(){
   const deck=[...TAROT].sort(()=>Math.random()-.5).map(c=>({...c,up:Math.random()<.5}));
-  const first=deck[0].up;let count=0;
-  for(const c of deck){if(c.up===first)count++;else break}
-  return {first,count,cards:deck.slice(0,count+1)};
+  const first=deck[0].up;let run=0;
+  for(const c of deck){if(c.up===first)run++;else break}
+  const stopped=run<deck.length;
+  // 逆位抽到正位為止：組數=逆位牌數量+1；正位抽到逆位為止：組數=正位牌數量
+  const count=(!first&&stopped)?run+1:run;
+  return {first,count,cards:deck.slice(0,run+1)};
 }
 function detectHtml(){
   if(!detMode){
@@ -871,7 +874,7 @@ function reportHtml(d){
 function groupsHtml(title,ritual){
   const d=det;
   if(!d.groups)return `<div class="display" style="font-weight:700;margin-top:24px">${title}</div>
-    <p class="dim" style="font-size:14px">塔羅連抽：第一張決定方向，同方向計組，反方向停止且不計組。</p>
+    <p class="dim" style="font-size:14px">塔羅連抽：逆位抽到正位為止，組數＝逆位牌數量＋1；正位抽到逆位為止，組數＝正位牌數量。</p>
     <p class="center"><button class="gold" style="font-size:16px;padding:10px 28px" onclick="drawGroups()">${icon('layers')}<span>抽組數</span></button></p>`;
   const g=d.groups;
   return `<div class="display" style="font-weight:700;margin-top:24px">${title}</div>
