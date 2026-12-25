@@ -218,13 +218,13 @@ const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??
 if(store.get('yijing-theme',store.get('iching-theme','dark'))==='light')document.body.classList.add('light');
 const TRI=[['乾','111','天','金'],['兌','110','澤','金'],['離','101','火','火'],['震','100','雷','木'],['巽','011','風','木'],['坎','010','水','水'],['艮','001','山','土'],['坤','000','地','土']];
 const triByBits=b=>TRI.find(t=>t[1]===b)||TRI[0];
-let tab='專題',view=null,stack=[];
+let tab='查卦',view=null,stack=[];
 let homeQ='',upTri='',lowTri='',recQ='';
 let castMethod='抽牌',castQ='',draw=null,drawShuffling=false,castNote='',savedCast=false;
 let coinLines=[],coinFaces=null,manual=[null,null,null,null,null,null],castResult=null;
 let curseSub='咒力查詢',curseQ='',curseFilter='全部';
 let detMode=null,det=null,detNote='',detShuffling=false;
-let topicSub='六爻納甲';
+let topicSub='八卦含義';
 let lyLines=[],lyFaces=null,lyCastAt=null,lyCopyState='',lyWho='',lyWhat='';
 const LY_WHO=[['自己','世爻'],['父母長輩','父母'],['他（男對象）','官鬼'],['她（女對象）','妻財'],['子女晚輩','子孫'],['朋友合作','兄弟']];
 const LY_WHAT=['整體平安','健康','財運','感情','工作','考試文書','出行車輛','房子租屋','失物尋找','治療醫生','生意買賣','合作競爭'];
